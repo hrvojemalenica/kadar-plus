@@ -1,0 +1,72 @@
+name: Web tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'KADARPlusWeb/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'KADARPlusWeb/**'
+      - '.github/workflows/web.yml'
+
+# Pull requests from strangers run this too, so the token can only read.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Unit tests
+        run: node --test
+        working-directory: ./KADARPlusWeb
+
+      # A syntax error in app.js means the browser runs none of it and the page
+      # renders as a blank background. That is how the app was dead for a day,
+      # so it gets its own check rather than being left to the test run.
+      - name: Every module parses
+        run: |
+          for file in *.js; do
+            node --check "$file" || exit 1
+          done
+        working-directory: ./KADARPlusWeb
+
+      # capture="environment" makes iOS open the camera immediately and removes
+      # the photo library from the picker altogether. Both photo flows are for
+      # pictures you have already taken, so it made them unusable on a phone.
+      - name: No capture attribute on the photo inputs
+        run: |
+          if grep -n 'capture=' app.js; then
+            echo "::error file=app.js::capture= forces the iOS camera and hides the photo library"
+            exit 1
+          fi
+        working-directory: ./KADARPlusWeb
+
+      # The one check that fails for the reason the app was dead for a day: it
+      # opens the real app in a real browser and asserts it draws. Everything
+      # above can pass while the page renders nothing.
+      - name: The app actually renders
+        run: npm run smoke
+        working-directory: ./KADARPlusWeb
+
+      # Catches the other half of that outage: a new module added to the app
+      # but not to the service worker's cache list, which breaks it offline.
+      - name: Service worker caches every module
+        run: |
+          missing=0
+          for file in $(ls *.js | grep -v '^service-worker.js$'); do
+            if ! grep -q "\"\./$file\"" service-worker.js; then
+              echo "::error file=service-worker.js::$file is not in the appShell list"
+              missing=1
+            fi
+          done
+          exit $missing
+        working-directory: ./KADARPlusWeb

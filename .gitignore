@@ -1,0 +1,16 @@
+# Tooling scratch
+.playwright-mcp/
+node_modules/
+*.log
+
+# Deploy credentials
+.vercel
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,15 @@
+# What reaches the public site.
+#
+# Deploying from the repo root serves the whole of KADARPlusWeb, which pulled in
+# the test suite and the local dev server — neither has any business being on the
+# internet. Deploying from inside KADARPlusWeb used to exclude some of this by
+# accident; this makes it deliberate.
+
+# Not the app
+.github/
+docs/
+*.md
+
+# Development only
+KADARPlusWeb/test/
+KADARPlusWeb/scripts/

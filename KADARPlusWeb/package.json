@@ -1,0 +1,11 @@
+{
+  "name": "kadar-plus-trip-alpha",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}
